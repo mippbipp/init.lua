@@ -87,13 +87,16 @@ return {
         },
         files = {
           hidden = true,
+          ignored = false,
         },
         grep = {
           hidden = true,
+          ignored = false,
           filter = { transform = glob_transform },
         },
         grep_word = {
           hidden = true,
+          ignored = false,
           filter = { transform = glob_transform },
         },
       },
