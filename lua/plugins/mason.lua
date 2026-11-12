@@ -1,7 +1,7 @@
--- mason pypi -> uv (#1640) and npm -> pnpm (#1977) overrides.
--- Both PRs are unmerged; register custom compilers that use `uv` / `pnpm`.
+-- mason pypi -> uv (#1640, unmerged) and npm -> bun overrides.
+-- Register custom compilers that use `uv` / `bun`.
 -- Runs after setup so it applies before mason-lspconfig / ensure_installed installs.
--- Requires `uv`, `pnpm` in PATH (provided by modules/hm/devenv/default.nix).
+-- Requires `uv`, `bun` in PATH (provided by modules/hm/devenv/default.nix).
 return {
   {
     "mason-org/mason.nvim",
@@ -41,24 +41,23 @@ return {
       compiler.register_compiler("pypi", uv)
 
       local npm = require("mason-core.installer.compiler.compilers.npm")
-      local pnpm_compiler = {
+      local bun_compiler = {
         ---@async
         ---@param ctx InstallContext
         ---@param source ParsedNpmSource
         install = function(ctx, source)
-          if vim.fn.executable("pnpm") ~= 1 then
+          if vim.fn.executable("bun") ~= 1 then
             return npm.install(ctx, source)
           end
           return Result.try(function(try)
             ctx:promote_cwd()
-            try(ctx.spawn.pnpm({ "init" }))
-            local pkg_json = try(Result.pcall(vim.json.decode, ctx.fs:read_file("package.json")))
-            pkg_json.name = "@mason/" .. pkg_json.name
+            local pkg_json = { name = "@mason/" .. ctx.package.name, version = "1.0.0", private = true }
             ---@diagnostic disable-next-line: missing-parameter
             ctx.fs:write_file("package.json", try(Result.pcall(vim.json.encode, pkg_json)))
             ctx.stdio_sink:stdout(("Installing npm package %s@%s…\n"):format(source.package, source.version))
-            try(ctx.spawn.pnpm({
+            try(ctx.spawn.bun({
               "add",
+              "--exact",
               ("%s@%s"):format(source.package, source.version),
               source.extra_packages or vim.NIL,
               source.npm.extra_args or vim.NIL,
@@ -66,8 +65,8 @@ return {
           end)
         end,
       }
-      setmetatable(pnpm_compiler, { __index = npm })
-      compiler.register_compiler("npm", pnpm_compiler)
+      setmetatable(bun_compiler, { __index = npm })
+      compiler.register_compiler("npm", bun_compiler)
 
       -- Keep LazyVim's ensure_installed behavior.
       local mr = require("mason-registry")
