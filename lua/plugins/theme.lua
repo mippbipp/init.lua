@@ -1,4 +1,24 @@
-local theme = "base16-tokyo-city-dark"
+-- Same palette as modules/theme/mipp.yaml (the Stylix scheme).
+local theme = "base16-mipp"
+local mipp = {
+  variant = "dark",
+  base00 = "#000000",
+  base01 = "#2b2b2b",
+  base02 = "#383838",
+  base03 = "#4f63b5",
+  base04 = "#88858c",
+  base05 = "#d8d8d8",
+  base06 = "#dfdfdf",
+  base07 = "#eeeeee",
+  base08 = "#ff4c8b",
+  base09 = "#fc4769",
+  base0A = "#9fa8fe",
+  base0B = "#7bd88f",
+  base0C = "#93e0e3",
+  base0D = "#fea46c",
+  base0E = "#ff8ffd",
+  base0F = "#940529",
+}
 
 return {
   { "folke/tokyonight.nvim", enabled = false },
@@ -10,6 +30,7 @@ return {
     opts = {
       default_scheme = theme, -- synced with lazy colorscheme and lualine
       ui = { transparent = true },
+      schemes = { [theme] = mipp },
     },
   },
   {
